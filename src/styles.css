@@ -1,1 +1,110 @@
-/* You can add global styles to this file, and also import other style files */
+@import 'tailwindcss';
+
+/* Tokens de identidade visual do DadosClaros */
+@theme {
+  --color-brand-purple: #4c1d95;
+  --color-brand-purple-dark: #3b1575;
+  --color-brand-purple-soft: #ede9fe;
+  --color-brand-cyan: #06b6d4;
+  --color-brand-amber: #f59e0b;
+  --color-whatsapp: #25d366;
+
+  /* Pilha de fontes nativa para carregamento instantâneo em 3G */
+  --font-sans:
+    system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+}
+
+@layer base {
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem; /* Compensa o header fixo nas âncoras */
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #ffffff;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+}
+
+/* =========================================================
+   ANIMAÇÕES SUAVES (MOVIMENTO DISCRETO E FLUIDO)
+   ========================================================= */
+
+/* 1. Entrada suave no Hero (deslocamento curto + fade lento) */
+@keyframes fadeUpSuave {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUpSuave 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 2. Revelação ao fazer scroll (quase sem salto) */
+.reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Atrasos suaves */
+.delay-100 {
+  transition-delay: 80ms;
+  animation-delay: 80ms;
+}
+.delay-200 {
+  transition-delay: 160ms;
+  animation-delay: 160ms;
+}
+.delay-300 {
+  transition-delay: 240ms;
+  animation-delay: 240ms;
+}
+
+/* 3. Pulso muito discreto no botão flutuante do WhatsApp */
+@keyframes pulseWhatsAppSuave {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.28);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(37, 211, 102, 0);
+  }
+}
+
+.animate-whatsapp-pulse {
+  animation: pulseWhatsAppSuave 3.8s ease-in-out infinite;
+}
+
+/* 4. Acessibilidade: respeita a preferência do sistema */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-whatsapp-pulse {
+    animation: none;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
