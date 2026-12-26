@@ -1,22 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, signal } from '@angular/core';
 import { RevealDirective } from './reveal.directive';
-
-interface ItemLista {
-  titulo: string;
-  descricao: string;
-}
-
-interface PassoResolucao {
-  numero: string;
-  titulo: string;
-  descricao: string;
-}
-
-interface LinhaComparacao {
-  criterio: string;
-  autosservico: string;
-  consultoria: string;
-}
+import { Idioma, TRADUCOES } from './translations';
 
 interface FormularioContacto {
   nome: string;
@@ -40,144 +24,23 @@ export class App {
   readonly emailContacto = 'contato@phandatechsolutions.com';
   readonly anoAtual = new Date().getFullYear();
 
+  // Estado do idioma (PT ou EN) com deteção inicial
+  readonly idioma = signal<Idioma>(this.detetarIdiomaInicial());
+
+  // Dicionário reativo do idioma ativo
+  readonly t = computed(() => TRADUCOES[this.idioma()]);
+
   // Controlo do menu hambúrguer em dispositivos móveis
   readonly menuAberto = signal(false);
 
-  // Links de navegação principal
-  readonly linksNavegacao = [
-    { label: 'Desafios', href: '#desafios' },
-    { label: 'Como funciona', href: '#como-funciona' },
-    { label: 'Adesão', href: '#adesao' },
-    { label: 'Preparação', href: '#preparacao' },
-    { label: 'Contacto', href: '#contacto' },
-  ];
-
-  // Secção 3: Por que os projetos de consulta com IA falham
-  readonly motivosFalha: ItemLista[] = [
-    {
-      titulo: 'Dados dispersos',
-      descricao:
-        'Informação espalhada por folhas de cálculo, sistemas internos e relatórios isolados dificulta uma visão única do negócio.',
-    },
-    {
-      titulo: 'Significado pouco claro',
-      descricao:
-        'Colunas e códigos internos sem explicação fazem com que diferentes equipas interpretem o mesmo número de formas distintas.',
-    },
-    {
-      titulo: 'Regras não documentadas',
-      descricao:
-        'Cálculos de margens, descontos ou metas existem apenas na cabeça de alguns colaboradores e nunca ficam registados.',
-    },
-    {
-      titulo: 'Perguntas incompletas',
-      descricao:
-        'Sem contexto sobre períodos, filiais ou critérios de filtragem, qualquer ferramenta de IA devolve respostas genéricas ou imprecisas.',
-    },
-  ];
-
-  // Secção 4: Como o DadosClaros resolve (sem expor detalhes técnicos internos)
-  readonly passosResolucao: PassoResolucao[] = [
-    {
-      numero: '01',
-      titulo: 'Diagnóstico',
-      descricao:
-        'Avaliamos onde estão os dados da sua empresa, quais as perguntas mais frequentes da gestão e alinhamos o significado dos dados críticos.',
-    },
-    {
-      numero: '02',
-      titulo: 'Organização',
-      descricao:
-        'Construímos o documento de referência da sua organização, reunindo definições de indicadores, termos de negócio e critérios de leitura num único lugar.',
-    },
-    {
-      numero: '03',
-      titulo: 'Ativação',
-      descricao:
-        'Ligamos o documento de referência ao mecanismo de consulta em linguagem natural, permitindo à equipa fazer perguntas e obter respostas fiáveis em segundos.',
-    },
-  ];
-
-  // Secção 5: Comparativo das duas formas de adesão (cards no mobile / tabela no desktop)
-  readonly comparacaoAdesao: LinhaComparacao[] = [
-    {
-      criterio: 'Implementação inicial',
-      autosservico: '5.000 – 10.000 MZN',
-      consultoria: '30.000 – 60.000 MZN',
-    },
-    {
-      criterio: 'Mensalidade',
-      autosservico: '3.000 – 8.000 MZN/mês',
-      consultoria: '5.000 – 10.000 MZN/mês',
-    },
-    {
-      criterio: 'Perfil indicado',
-      autosservico: 'Equipas com dados já organizados e autonomia interna',
-      consultoria: 'Empresas que precisam de acompanhamento ponta a ponta',
-    },
-    {
-      criterio: 'Documento de referência',
-      autosservico: 'Guias e modelos preenchidos pela sua equipa',
-      consultoria: 'Levantamento e elaboração conduzidos pela nossa equipa',
-    },
-    {
-      criterio: 'Suporte na ativação',
-      autosservico: 'Sessão de arranque e suporte via chat',
-      consultoria: 'Formação dedicada e validação assistida com gestores',
-    },
-  ];
-
-  // Secção 6: O que precisa de preparar
-  readonly itensPreparacao: ItemLista[] = [
-    {
-      titulo: 'Estrutura dos dados',
-      descricao:
-        'Listagem das principais fontes de informação da empresa (vendas, stock, finanças, operações) e respetivos ficheiros ou sistemas.',
-    },
-    {
-      titulo: 'Descrição dos campos',
-      descricao:
-        'Explicação simples do que significa cada coluna ou registo utilizado nos relatórios do dia a dia.',
-    },
-    {
-      titulo: 'Regras de relacionamento',
-      descricao:
-        'Indicação de como clientes, faturas, produtos, lojas ou centros de custo se ligam entre si.',
-    },
-    {
-      titulo: 'Definições de indicadores',
-      descricao:
-        'Fórmulas e critérios oficiais usados pela gestão para medir faturação, rentabilidade, atrasos ou desempenho.',
-    },
-  ];
-
-  // Secção 7: Limites de responsabilidade
-  readonly limitesResponsabilidade: ItemLista[] = [
-    {
-      titulo: 'Verificação humana obrigatória',
-      descricao:
-        'As respostas geradas pelo mecanismo de consulta servem de apoio analítico e devem ser sempre validadas antes de ações críticas.',
-    },
-    {
-      titulo: 'Responsável de negócio',
-      descricao:
-        'A empresa cliente mantém um ponto focal interno responsável pela exatidão das fontes e pela atualização das regras de negócio.',
-    },
-    {
-      titulo: 'Sem responsabilidade por decisões',
-      descricao:
-        'O DadosClaros e a Phanda Tech Solutions não assumem responsabilidade por decisões comerciais, fiscais, financeiras ou operacionais tomadas com base nas consultas.',
-    },
-  ];
-
-  // Opções do campo "Tipo de necessidade"
-  readonly tiposNecessidade = [
-    'Diagnóstico gratuito',
-    'Adesão Autosserviço',
-    'Adesão Consultoria',
-    'Demonstração personalizada',
-    'Outro assunto',
-  ];
+  // Links de navegação reativos ao idioma
+  readonly linksNavegacao = computed(() => [
+    { label: this.t().nav.desafios, href: '#desafios' },
+    { label: this.t().nav.comoFunciona, href: '#como-funciona' },
+    { label: this.t().nav.adesao, href: '#adesao' },
+    { label: this.t().nav.preparacao, href: '#preparacao' },
+    { label: this.t().nav.contacto, href: '#contacto' },
+  ]);
 
   // Estado do formulário com Angular Signals
   readonly formulario = signal<FormularioContacto>({
@@ -185,15 +48,13 @@ export class App {
     empresa: '',
     whatsapp: '',
     email: '',
-    necessidade: 'Diagnóstico gratuito',
+    necessidade: TRADUCOES[this.detetarIdiomaInicial()].contacto.opcoesNecessidade[0],
     descricao: '',
   });
 
-  // Controlo de feedback visual de submissão e erros
   readonly erroFormulario = signal<string | null>(null);
   readonly linkWhatsappGerado = signal<string | null>(null);
 
-  // Validação reativa dos campos obrigatórios
   readonly formularioValido = computed(() => {
     const f = this.formulario();
     return (
@@ -205,13 +66,53 @@ export class App {
     );
   });
 
-  // Link direto para o botão flutuante de WhatsApp
   readonly linkWhatsappDireto = computed(() => {
-    const texto = encodeURIComponent(
-      'Olá! Gostaria de saber mais sobre o DadosClaros para a minha empresa.',
-    );
+    const texto = encodeURIComponent(this.t().contacto.waDireto);
     return `https://wa.me/${this.whatsappNumero}?text=${texto}`;
   });
+
+  constructor() {
+    // Atualiza o atributo lang do HTML, o título da aba e guarda no localStorage
+    effect(() => {
+      const lang = this.idioma();
+      const trad = this.t();
+      if (typeof document !== 'undefined') {
+        document.documentElement.lang = trad.langAttr;
+        document.title = trad.metaTitle;
+      }
+      try {
+        localStorage.setItem('dadosclaros_lang', lang);
+      } catch {
+        // Ignora se o navegador bloquear localStorage
+      }
+    });
+  }
+
+  private detetarIdiomaInicial(): Idioma {
+    try {
+      const guardado = localStorage.getItem('dadosclaros_lang');
+      if (guardado === 'pt' || guardado === 'en') {
+        return guardado;
+      }
+    } catch {
+      // Ignora erro de acesso ao localStorage
+    }
+    if (typeof navigator !== 'undefined' && navigator.language.toLowerCase().startsWith('en')) {
+      return 'en';
+    }
+    return 'pt';
+  }
+
+  mudarIdioma(novoIdioma: Idioma): void {
+    if (this.idioma() === novoIdioma) return;
+    this.idioma.set(novoIdioma);
+    this.erroFormulario.set(null);
+    // Atualiza a opção selecionada no select para o idioma novo
+    this.formulario.update((atual) => ({
+      ...atual,
+      necessidade: TRADUCOES[novoIdioma].contacto.opcoesNecessidade[0],
+    }));
+  }
 
   alternarMenu(): void {
     this.menuAberto.update((aberto) => !aberto);
@@ -234,21 +135,20 @@ export class App {
     evento.preventDefault();
 
     if (!this.formularioValido()) {
-      this.erroFormulario.set(
-        'Por favor, preencha todos os campos obrigatórios (nome, empresa, WhatsApp, e-mail válido e uma breve descrição).',
-      );
+      this.erroFormulario.set(this.t().contacto.erroObrigatorio);
       return;
     }
 
     const f = this.formulario();
+    const c = this.t().contacto;
     const mensagem = [
-      '*Novo pedido via DadosClaros*',
-      `• *Nome:* ${f.nome.trim()}`,
-      `• *Empresa:* ${f.empresa.trim()}`,
-      `• *WhatsApp:* ${f.whatsapp.trim()}`,
-      `• *E-mail:* ${f.email.trim()}`,
-      `• *Necessidade:* ${f.necessidade}`,
-      `• *Descrição:* ${f.descricao.trim()}`,
+      c.waCabecalho,
+      `• *${c.nome}:* ${f.nome.trim()}`,
+      `• *${c.empresa}:* ${f.empresa.trim()}`,
+      `• *${c.whatsapp}:* ${f.whatsapp.trim()}`,
+      `• *${c.email}:* ${f.email.trim()}`,
+      `• *${c.necessidade}:* ${f.necessidade}`,
+      `• *${c.descricao}:* ${f.descricao.trim()}`,
     ].join('\n');
 
     const url = `https://wa.me/${this.whatsappNumero}?text=${encodeURIComponent(mensagem)}`;
